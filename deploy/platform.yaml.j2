@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: northstar
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: northstar
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: northstar}
+  template:
+    metadata:
+      labels: {app: northstar}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 10001
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: "{{ image }}"
+          envFrom:
+            - secretRef: {name: northstar}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          ports: [{containerPort: 8787}]
+          readinessProbe:
+            httpGet: {path: /ready, port: 8787}
+          livenessProbe:
+            httpGet: {path: /health, port: 8787}
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: northstar}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: northstar
+spec:
+  selector: {app: northstar}
+  ports: [{port: 8787, targetPort: 8787}]

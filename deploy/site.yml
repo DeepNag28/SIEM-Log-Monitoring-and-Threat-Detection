@@ -1,0 +1,13 @@
+- hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Apply resources to selected EKS context
+      ansible.builtin.command:
+        argv: [kubectl, apply, -f, "-"]
+        stdin: "{{ lookup('template', 'platform.yaml.j2') }}"
+      register: result
+      changed_when: "'configured' in result.stdout or 'created' in result.stdout"
+    - name: Wait for rollout
+      ansible.builtin.command: kubectl rollout status deployment/northstar --timeout=180s
+      changed_when: false

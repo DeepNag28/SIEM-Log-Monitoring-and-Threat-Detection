@@ -1,0 +1,7 @@
+index=northstar sourcetype="northstar:json" earliest=-10m
+| spath path=event.ip output=ip
+| spath path=event.source output=src
+| spath path=event.kind output=kind
+| search kind IN ("failure","grant_admin","encrypt","traffic","api_denied","ids_alert")
+| stats dc(src) AS sources values(kind) AS signals dc(kind) AS kinds by ip
+| where sources>=2 AND kinds>=2 AND isnotnull(mvfind(signals,"^(grant_admin|encrypt)$"))
