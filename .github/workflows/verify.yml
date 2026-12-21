@@ -1,0 +1,42 @@
+name: Northstar
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
+      - run: node --check ui.js
+      - run: python browser_test.py
+      - run: docker build -t northstar .
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_EKS == 'yes'
+    environment: production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/northstar:${{ github.sha }}
+          CLUSTER: ${{ vars.EKS_CLUSTER }}
+        run: |
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          aws eks update-kubeconfig --name "$CLUSTER"
+          pip install ansible-core
+          ansible-playbook deploy/site.yml -e "image=$IMAGE"
