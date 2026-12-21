@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northstar · Security operations</title><link rel="stylesheet" href="/ui/style.css"><script defer src="/ui/ui.js"></script></head>
+<body>
+<header><strong><span>✳</span> NORTHSTAR</strong><nav hidden><button data-tab="Cases">Incidents</button><button data-tab="Events">Events</button><button data-tab="Audit">Audit</button><button data-tab="Delivery">Delivery</button></nav>
+<small id="user"></small><button hidden id="logout">Sign out</button></header>
+<main>
+<form id="login"><small>SECURITY OPERATIONS</small><h1>Access your workspace</h1><p>Enter the personal access token issued at setup.</p><label>Access token<input type="password" required autocomplete="off" placeholder="Paste token here"></label><button class="primary">Connect →</button></form>
+<p role="alert" id="error"></p>
+<section hidden id="board">
+<div class="line"><div><small id="env"></small><h1 id="heading">Incident queue</h1></div><button id="refresh">↻ Refresh</button></div>
+<div id="stats"></div><div id="sources"></div>
+<form id="filters"><input aria-label="Search" type="search" placeholder="Search title, entity, ID or owner"><select aria-label="Status"><option value="all">All incidents</option><option value="open">Open</option><option value="critical">Critical open</option><option value="closed">Resolved</option></select><button>Search</button></form>
+<p id="info"></p><div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+<footer><button id="prev">← Previous</button><small id="page"></small><button id="next">Next →</button></footer>
+</section></main>
+<dialog><div class="line"><small id="caseid"></small><button id="dismiss">Close ✕</button></div><h2 id="title"></h2><p id="description"></p>
+<div id="actions"></div><p role="alert" id="issue"></p>
+<h3>Investigation</h3><div id="history"></div>
+<form id="note"><textarea required maxlength="2000" placeholder="Add an investigation note or explain your decision" aria-label="Investigation note"></textarea>
+<div class="line"><select aria-label="Decision"><option value="note">Add note</option><option value="confirmed">Resolve · confirmed</option><option value="benign">Resolve · benign</option><option value="false_positive">Resolve · false positive</option><option value="reopen">Reopen</option></select><button class="primary">Save</button></div></form>
+<h3>Case assistant</h3><form id="ask"><input required maxlength="600" aria-label="Question" placeholder="Why did this trigger? What should I check?"><label hidden><input type="checkbox"> Send question and limited case facts to OpenAI. Omit sensitive details.</label><button>Ask</button></form><p id="answer" aria-live="polite"></p>
+<h3 id="evidenceTitle">Linked evidence</h3><div id="evidence"></div><div id="pages"></div>
+</dialog></body></html>

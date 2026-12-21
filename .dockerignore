@@ -1,0 +1,14 @@
+*
+!app.py
+!engine.py
+!integrations.py
+!index.html
+!ui.js
+!style.css
+!service.py
+!operations.py
+!assistant_api.py
+!normalize.py
+!requirements.txt
+!monitor.py
+!collector.py

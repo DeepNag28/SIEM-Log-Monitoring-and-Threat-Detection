@@ -1,0 +1,10 @@
+*.db*
+__pycache__/
+.env*
+*.pem
+.terraform/
+*.tfstate*
+*.sqlite*
+.venv/
+*.bak
+*.cursor*
